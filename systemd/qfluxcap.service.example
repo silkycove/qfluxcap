@@ -1,0 +1,16 @@
+[Unit]
+Description=qfluxcap Quantum Flux Capacitor for Sense HAT
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=YOUR_USER
+WorkingDirectory=/home/YOUR_USER/qfluxcap
+Environment="HOME=/home/YOUR_USER"
+ExecStart=/home/YOUR_USER/qfluxcap/.venv/bin/python -u /home/YOUR_USER/qfluxcap/qfluxcap_sensehat.py --rotation 0
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
