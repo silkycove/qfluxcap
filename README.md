@@ -95,23 +95,29 @@ python ~/qfluxcap/qfluxcap_sensehat.py --rotation 0
 
 ## 自動起動とジョイスティックシャットダウンの設定
 
+以下のコマンドは現在のログインユーザー名（`$USER`）が自動で展開されるため、書き換え不要でそのままコピー＆ペーストして実行できます（`root` ではなく通常ユーザーで実行してください）。
+
 ### 1. シャットダウン権限の付与
 
-`YOUR_USER` を実際のユーザー名に置き換えて実行します。
-
 ```bash
-echo "YOUR_USER ALL=(root) NOPASSWD: /usr/bin/systemctl poweroff" | sudo tee /etc/sudoers.d/qfluxcap-shutdown > /dev/null
+echo "$USER ALL=(root) NOPASSWD: /usr/bin/systemctl poweroff" | sudo tee /etc/sudoers.d/qfluxcap-shutdown
 sudo chmod 440 /etc/sudoers.d/qfluxcap-shutdown
 sudo visudo -cf /etc/sudoers.d/qfluxcap-shutdown
 ```
+
+※ 1 行目の出力先頭が自身のユーザー名になっていること、および 3 行目で `parsed OK` と表示されることを確認してください。
 
 ### 2. systemd サービスの登録
 
 ```bash
 sed "s/YOUR_USER/$USER/g" ~/qfluxcap/systemd/qfluxcap.service.example | sudo tee /etc/systemd/system/qfluxcap.service > /dev/null
+grep -E "^(User|ExecStart)=" /etc/systemd/system/qfluxcap.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now qfluxcap.service
+systemctl status qfluxcap.service --no-pager
 ```
+
+※ 2 行目で `User=<自身のユーザー名>` に置換されていること、および最後のコマンドで `Active: active (running)` と表示されることを確認してください。
 
 * リアルタイムログの確認: `journalctl -u qfluxcap -f`
 * サービスの一時停止: `sudo systemctl stop qfluxcap`
